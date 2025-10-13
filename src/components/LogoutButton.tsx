@@ -1,5 +1,5 @@
 "use client";
-import { createClientBrowser } from "@/lib/supabase/browser";
+import { createClientBrowser } from "@/lib/supabaseClient";
 
 export function LogoutButton() {
   const supabase = createClientBrowser();

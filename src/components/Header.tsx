@@ -10,6 +10,8 @@ export default async function Header() {
   return (
     <header style={{ padding: 12, borderBottom: "1px solid #eee", display: "flex", gap: 16, alignItems: "center" }}>
       <Link href="/">Home</Link>
+      <Link href="/services">Services</Link>
+      <Link href="/add-service">Add Service</Link>
       <Link href="/test-supabase">Test</Link>
       <div style={{ marginLeft: "auto" }}>
         {user ? (

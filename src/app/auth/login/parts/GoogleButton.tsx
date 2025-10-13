@@ -16,6 +16,6 @@ export default function GoogleButton() {
   };
 
   return (
-    <button onClick={onGoogle}>Continue with Google</button>
+    <button onClick={onGoogle} className="btn-ghost w-full">Continue with Google</button>
   );
 }

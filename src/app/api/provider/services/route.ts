@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { createClientServer } from "@/lib/supabase/server";
+import { createClientServerActions } from "@/lib/supabase/server-actions";
 
 export async function POST(request: Request) {
   try {
-    const supabase = createClientServer();
+    const supabase = await createClientServerActions();
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
 
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    const supabase = createClientServer();
+    const supabase = await createClientServerActions();
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
 
@@ -48,7 +48,7 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const supabase = createClientServer();
+    const supabase = await createClientServerActions();
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
 
@@ -71,7 +71,7 @@ export async function DELETE(request: Request) {
 export async function GET() {
   // Optional: return list of services for the current provider to make client reload simpler
   try {
-    const supabase = createClientServer();
+    const supabase = await createClientServerActions();
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return NextResponse.json({ data: [] });
     const { data: userRow } = await supabase.from('users').select('id').eq('auth_user_id', session.user.id).single();

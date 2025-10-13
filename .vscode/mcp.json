@@ -1,0 +1,27 @@
+{
+	"servers": {
+		"Salesforce DX": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@salesforce/mcp",
+				"--orgs",
+				"DevOrg",
+				"--toolsets",
+				"all"
+			]
+		},
+		"chrome-devtools": {
+			"command": "npx",
+			"args": [
+				"chrome-devtools-mcp@latest",
+				"--channel=canary",
+				"--headless=true",
+				"--isolated=true",
+				"--url=https://example.com"
+			],
+			"type": "stdio"
+		}
+	}
+}

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { createClientServer } from "@/lib/supabase/server";
+import { createClientServerActions } from "@/lib/supabase/server-actions";
 
 export async function GET(request: Request) {
-  const supabase = await createClientServer();
+  const supabase = await createClientServerActions();
   const { data: { user } } = await supabase.auth.getUser();
 
   if (user) {

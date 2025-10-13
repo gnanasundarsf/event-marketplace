@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { createClientBrowser } from "@/lib/supabase/browser";
+import { createClientBrowser } from "@/lib/supabaseClient";
 
 export default function EmailLoginForm() {
   const supabase = createClientBrowser();
@@ -18,16 +18,16 @@ export default function EmailLoginForm() {
   };
 
   return (
-    <form onSubmit={onSubmit} style={{ display: "grid", gap: 8 }}>
+    <form onSubmit={onSubmit} className="space-y-4">
       <input
         type="email"
         placeholder="you@example.com"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         required
-        style={{ padding: 8 }}
+        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[color:var(--brand)]"
       />
-      <button type="submit">Send Magic Link</button>
+      <button type="submit" className="btn w-full">Send Magic Link</button>
     </form>
   );
 }

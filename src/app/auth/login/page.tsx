@@ -3,15 +3,14 @@ import GoogleButton from "./parts/GoogleButton";
 
 export default function LoginPage() {
   return (
-    <main style={{ padding: 16, maxWidth: 420 }}>
-      <h1>Sign in</h1>
-      <p style={{ opacity: 0.7 }}>Use email (magic link) or Google</p>
-      <div style={{ marginTop: 16 }}>
+    <div className="card max-w-md mx-auto">
+      <h1 className="text-2xl font-bold mb-2">Sign in</h1>
+      <p className="text-[color:var(--muted)] mb-6">Use email (magic link) or Google</p>
+      <div className="space-y-4">
         <EmailLoginForm />
-      </div>
-      <div style={{ marginTop: 16 }}>
         <GoogleButton />
       </div>
-    </main>
+    </div>
   );
 }
+
