@@ -55,10 +55,31 @@ export function MyServicesClient({
 
       const result = await response.json();
       if (result.ok) {
-        // Refresh the page to show the new service
-        window.location.reload();
+        // API sometimes returns the created row under `data` or under `service`.
+        const created = result.data ?? result.service ?? null;
+        if (created) {
+          // Ensure the created service has a `categories` nested object so the UI can show the name
+          const category = categories.find((c) => String(c.id) === String(created.category_id));
+          const enriched = { ...created, categories: category ? { id: category.id, name: category.name } : { id: created.category_id, name: '' } };
+          // Add to local state so it appears immediately
+          setServicesList((prev) => [enriched as any, ...prev]);
+          setIsCreateFormOpen(false);
+          // notify other tabs/pages to reload lists
+          try {
+            if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+              const bc = new BroadcastChannel('services');
+              bc.postMessage({ type: 'service-created', id: enriched.id });
+              bc.close();
+            }
+          } catch (e) {
+            // ignore
+          }
+        } else {
+          // Fallback: reload current page to pick up new service (server state)
+          window.location.reload();
+        }
       } else {
-        alert('Error creating service: ' + result.error);
+        alert('Error creating service: ' + (result.error ?? 'Unknown error'));
       }
     } catch (error) {
       console.error('Error creating service:', error);
@@ -90,9 +111,10 @@ export function MyServicesClient({
       });
 
       const result = await response.json();
-      if (result.ok) {
-        // Refresh the page to show the updated service
-        window.location.reload();
+      if (result.ok && result.data) {
+        // Update the service in local state
+        setServicesList((prev) => prev.map(s => (s.id === result.data.id ? result.data : s)));
+        setEditingService(null);
       } else {
         alert('Error updating service: ' + result.error);
       }
@@ -121,7 +143,7 @@ export function MyServicesClient({
       const result = await response.json();
       if (result.ok) {
         // Remove the service from the list
-        setServicesList(servicesList.filter(s => s.id !== serviceId));
+        setServicesList((prev) => prev.filter(s => s.id !== serviceId));
       } else {
         alert('Error deleting service: ' + result.error);
       }

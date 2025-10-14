@@ -29,7 +29,7 @@ interface Metrics {
 }
 
 export default async function AdminDashboard() {
-  const supabase = createClientServer();
+  const supabase = await createClientServer();
   
   // Check if user is authenticated
   const { data: { session } } = await supabase.auth.getSession();

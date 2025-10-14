@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { createClientServer } from "@/lib/supabase/server";
 
 export default async function ProviderHome() {
-  const supabase = createClientServer();
+  const supabase = await createClientServer();
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) redirect("/auth/login?next=/provider");
 

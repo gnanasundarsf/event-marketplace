@@ -1,5 +1,6 @@
 import { createClientServer } from '@/lib/supabase/server';
 import Link from 'next/link';
+import ServiceReloadWrapper from '@/components/ServiceReloadWrapper';
 
 interface Category {
   id: number;
@@ -29,7 +30,7 @@ export default async function Home({
 }: {
   searchParams: { category?: string; q?: string; city?: string };
 }) {
-  const supabase = createClientServer();
+  const supabase = await createClientServer();
 
   // Fetch all categories for the filter
   const { data: categories } = await supabase
@@ -48,10 +49,10 @@ export default async function Home({
       ),
       users (
         full_name,
-        email
-      ),
-      profiles (
-        city
+        email,
+        profiles (
+          city
+        )
       )
     `)
     .eq('is_active', true)
@@ -74,8 +75,12 @@ export default async function Home({
 
   const { data: services, error } = await servicesQuery;
 
+  let servicesList = services || [];
+  let servicesFetchError: any = null;
   if (error) {
-    console.error('Error fetching services:', error);
+    servicesFetchError = error;
+    console.error('Error fetching services:', JSON.stringify(error, Object.getOwnPropertyNames(error), 2));
+    servicesList = [];
   }
 
   return (
@@ -161,13 +166,16 @@ export default async function Home({
         {/* Services Grid */}
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">
-            Available Services ({services?.length || 0})
+            Available Services ({servicesList.length || 0})
           </h2>
+          {servicesFetchError && (
+            <p className="text-sm text-red-600">There was an issue loading services. Please try again later.</p>
+          )}
         </div>
 
-        {services && services.length > 0 ? (
+        {servicesList && servicesList.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {services.map((service) => (
+            {servicesList.map((service) => (
               <div
                 key={service.id}
                 className="card hover:shadow-lg transition-shadow duration-200"
@@ -194,10 +202,10 @@ export default async function Home({
                       {service.users.full_name || service.users.email}
                     </span>
                   </div>
-                  {service.profiles?.city && (
+                  {service.users?.profiles?.city && (
                     <div className="flex items-center text-sm text-gray-600">
                       <span className="font-medium">Location:</span>
-                      <span className="ml-1">{service.profiles.city}</span>
+                      <span className="ml-1">{service.users.profiles.city}</span>
                     </div>
                   )}
                 </div>
@@ -236,6 +244,8 @@ export default async function Home({
             </div>
           </div>
         )}
+        {/* client-side listener for service creation broadcasts */}
+        <ServiceReloadWrapper />
     </div>
   );
 }

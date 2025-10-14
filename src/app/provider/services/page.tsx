@@ -3,7 +3,7 @@ import { createClientServer } from "@/lib/supabase/server";
 import ServicesClient from "./ServicesClient";
 
 export default async function ProviderServicesPage() {
-  const supabase = createClientServer();
+  const supabase = await createClientServer();
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) redirect("/auth/login?next=/provider/services");
 
@@ -33,7 +33,7 @@ export default async function ProviderServicesPage() {
 
       <section className="mt-6">
         {/* Client handles create/edit/delete */}
-        {/* @ts-expect-error Server -> Client forwarding */}
+        {/* Server -> Client forwarding: ServicesClient is a client component receiving server props */}
         <ServicesClient initialServices={services ?? []} categories={categories ?? []} />
       </section>
     </main>

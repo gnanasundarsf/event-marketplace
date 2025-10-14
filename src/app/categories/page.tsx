@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 
 export default async function CategoriesPage() {
-  const supabase = createClientServer();
+  const supabase = await createClientServer();
   
   // Check if user is authenticated
   const { data: { session } } = await supabase.auth.getSession();

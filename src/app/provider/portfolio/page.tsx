@@ -3,7 +3,7 @@ import { createClientServer } from "@/lib/supabase/server";
 import PortfolioClient from "./PortfolioClient";
 
 export default async function ProviderPortfolioPage() {
-  const supabase = createClientServer();
+  const supabase = await createClientServer();
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) redirect('/auth/login?next=/provider/portfolio');
 
@@ -18,7 +18,7 @@ export default async function ProviderPortfolioPage() {
       <p className="text-sm text-gray-600 mt-2">Upload and manage portfolio images.</p>
 
       <section className="mt-6">
-        {/* @ts-expect-error Server -> Client transition */}
+        {/* Server -> Client transition: PortfolioClient is a client component receiving server props */}
         <PortfolioClient providerId={providerId} initialMedia={media ?? []} />
       </section>
     </main>

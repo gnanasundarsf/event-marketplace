@@ -25,6 +25,16 @@ export default function ServicesClient({ initialServices, categories }: { initia
     const listJson = await listRes.json();
     setServices(listJson?.data || []);
     setIsOpen(false);
+    // If this was a create, notify other pages to reload their lists
+    try {
+      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+        const bc = new BroadcastChannel('services');
+        bc.postMessage({ type: 'service-created' });
+        bc.close();
+      }
+    } catch (e) {
+      // ignore
+    }
   };
 
   const remove = async (id: number) => {

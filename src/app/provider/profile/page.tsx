@@ -3,7 +3,7 @@ import { createClientServer } from "@/lib/supabase/server";
 import ProfileForm from "./ProfileForm";
 
 export default async function ProviderProfilePage() {
-  const supabase = createClientServer();
+  const supabase = await createClientServer();
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) redirect("/auth/login?next=/provider/profile");
 
@@ -30,7 +30,7 @@ export default async function ProviderProfilePage() {
 
       <section className="mt-6">
         {/* Client form handles submission to /api/provider/profile */}
-        {/* @ts-expect-error Server -> Client forwarding */}
+        {/* Server -> Client forwarding: ProfileForm is a client component receiving server props */}
         <ProfileForm initialData={profile ?? null} />
       </section>
     </main>

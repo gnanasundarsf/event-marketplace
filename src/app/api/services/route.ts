@@ -40,19 +40,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'base_price must be a non-negative integer' }, { status: 400 });
     }
 
-    // Get the current user's app user ID
-    const { data: userData, error: userError } = await supabase
-      .from('users')
-      .select('id')
-      .eq('auth_user_id', session.user.id)
-      .single();
-
-    if (userError || !userData) {
-      return NextResponse.json(
-        { error: 'User not found' },
-        { status: 404 }
-      );
-    }
+    // Use the authenticated user's auth id directly as the owner (services.user_id is a UUID auth id)
+    const authUserId = session.user.id;
 
     // Verify category exists
     const { data: categoryRow, error: catError } = await supabase
@@ -69,7 +58,7 @@ export async function POST(request: NextRequest) {
     const { data: service, error: serviceError } = await supabase
       .from('services')
       .insert({
-        user_id: userData.id,
+        user_id: authUserId,
         category_id: categoryIdNum,
         title: title.trim(),
         description: description ? String(description).trim() : null,
@@ -119,18 +108,7 @@ export async function PUT(request: NextRequest) {
     }
 
     // Get the current user's app user ID
-    const { data: userData, error: userError } = await supabase
-      .from('users')
-      .select('id')
-      .eq('auth_user_id', session.user.id)
-      .single();
-
-    if (userError || !userData) {
-      return NextResponse.json(
-        { error: 'User not found' },
-        { status: 404 }
-      );
-    }
+    const authUserIdForUpdate = session.user.id;
 
     // Update the service (RLS will ensure only owner can update)
     const updateData: any = {};
@@ -145,7 +123,7 @@ export async function PUT(request: NextRequest) {
       .from('services')
       .update(updateData)
       .eq('id', id)
-      .eq('user_id', userData.id) // Additional safety check
+      .eq('user_id', authUserIdForUpdate) // ensure owner matches auth id
       .select()
       .single();
 
@@ -195,25 +173,14 @@ export async function DELETE(request: NextRequest) {
     }
 
     // Get the current user's app user ID
-    const { data: userData, error: userError } = await supabase
-      .from('users')
-      .select('id')
-      .eq('auth_user_id', session.user.id)
-      .single();
-
-    if (userError || !userData) {
-      return NextResponse.json(
-        { error: 'User not found' },
-        { status: 404 }
-      );
-    }
+    const authUserIdForDelete = session.user.id;
 
     // Delete the service (RLS will ensure only owner can delete)
     const { error: deleteError } = await supabase
       .from('services')
       .delete()
       .eq('id', id)
-      .eq('user_id', userData.id); // Additional safety check
+      .eq('user_id', authUserIdForDelete); // Additional safety check
 
     if (deleteError) {
       console.error('Error deleting service:', deleteError);
